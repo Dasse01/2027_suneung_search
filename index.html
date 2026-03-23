@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027학년도 주요22개대 수능최저 적용 전형 검색기</title>
+<style>
+  :root {
+    --navy:#1A2C5B; --blue:#1E40AF; --lblue:#DBEAFE; --dblue:#1e3a8a;
+    --teal:#0D9488; --lteal:#CCFBF1;
+    --amber:#D97706; --lamber:#FEF3C7;
+    --red:#DC2626; --lred:#FEF2F2;
+    --green:#059669; --lgreen:#D1FAE5;
+    --purple:#7C3AED; --lpurple:#EDE9FE;
+    --gray:#6B7280; --lgray:#F9FAFB; --mgray:#E5E7EB;
+    --gyogwa:#1E40AF; --lgyogwa:#DBEAFE;
+    --nonsul:#7C3AED; --lnonsul:#EDE9FE;
+    --hakjong:#0D9488; --lhakjong:#CCFBF1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:"맑은 고딕","Malgun Gothic",sans-serif;background:#F1F5F9;color:#1E293B;min-height:100vh;}
+
+  /* ── Header ── */
+  .site-header{background:linear-gradient(135deg,#060C1A 0%,#0B1831 60%,#1A2C5B 100%);padding:20px 20px 16px;border-bottom:4px solid var(--amber);}
+  .site-header h1{color:#fff;font-size:21px;font-weight:800;letter-spacing:-.5px;}
+  .site-header h1 span{color:var(--amber);}
+  .site-header p{color:#94A3B8;font-size:12px;margin-top:4px;}
+  .header-badges{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+  .badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+  .badge-gyogwa{background:var(--gyogwa);color:#fff;}
+  .badge-nonsul{background:var(--nonsul);color:#fff;}
+  .badge-hakjong{background:var(--hakjong);color:#fff;}
+  .badge-total{background:var(--amber);color:#fff;}
+
+  /* ── Stats ── */
+  .stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:12px 16px;background:#fff;border-bottom:1px solid var(--mgray);}
+  .stat-card{background:var(--lgray);border-radius:10px;padding:9px 12px;text-align:center;border-left:4px solid var(--mgray);}
+  .stat-card.gyogwa{border-left-color:var(--gyogwa);}
+  .stat-card.nonsul{border-left-color:var(--nonsul);}
+  .stat-card.hakjong{border-left-color:var(--hakjong);}
+  .stat-card.total{border-left-color:var(--amber);}
+  .stat-num{font-size:20px;font-weight:800;}
+  .stat-num.gyogwa{color:var(--gyogwa);}
+  .stat-num.nonsul{color:var(--nonsul);}
+  .stat-num.hakjong{color:var(--hakjong);}
+  .stat-num.total{color:var(--amber);}
+  .stat-label{font-size:11px;color:var(--gray);margin-top:2px;}
+  .stat-change{font-size:11px;font-weight:600;margin-top:2px;}
+  .stat-change.down{color:var(--red);}
+  .stat-change.up{color:var(--green);}
+
+  /* ── Top filter panel ── */
+  .filter-panel{background:#fff;border-bottom:1px solid var(--mgray);padding:12px 16px;}
+  .filter-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px;}
+  .filter-row:last-child{margin-bottom:0;}
+  .search-box{flex:1;min-width:220px;position:relative;}
+  .search-box input{width:100%;padding:9px 14px 9px 36px;border:2px solid var(--mgray);border-radius:8px;font-size:14px;font-family:inherit;transition:border-color .2s;}
+  .search-box input:focus{outline:none;border-color:var(--blue);}
+  .search-box .icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--gray);font-size:15px;}
+  .type-tabs{display:flex;gap:6px;}
+  .type-tab{padding:7px 14px;border-radius:20px;border:2px solid var(--mgray);background:#fff;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;font-family:inherit;}
+  .type-tab:hover{border-color:var(--blue);}
+  .type-tab.active-all{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .type-tab.active-gyogwa{background:var(--gyogwa);color:#fff;border-color:var(--gyogwa);}
+  .type-tab.active-nonsul{background:var(--nonsul);color:#fff;border-color:var(--nonsul);}
+  .type-tab.active-hakjong{background:var(--hakjong);color:#fff;border-color:var(--hakjong);}
+  .btn-reset{padding:8px 14px;background:var(--lred);color:var(--red);border:2px solid var(--red);border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;white-space:nowrap;}
+  .btn-reset:hover{background:var(--red);color:#fff;}
+
+  /* ── Result bar ── */
+  .result-info{padding:7px 16px;background:var(--lgray);border-bottom:1px solid var(--mgray);font-size:12px;color:var(--gray);display:flex;align-items:center;gap:8px;}
+  .result-count{font-weight:700;color:var(--navy);}
+  .active-filter-chips{display:flex;gap:6px;flex-wrap:wrap;margin-left:8px;}
+  .chip{display:inline-flex;align-items:center;gap:4px;background:var(--lblue);color:var(--blue);border-radius:12px;padding:2px 8px;font-size:11px;font-weight:600;}
+  .chip button{background:none;border:none;cursor:pointer;color:var(--blue);font-size:12px;line-height:1;padding:0;}
+
+  /* ── Table wrapper ── */
+  .table-wrapper{padding:0 0 40px;overflow-x:auto;}
+
+  /* ── Table ── */
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:1050px;}
+
+  /* ── THEAD ── */
+  thead th{
+    background:var(--navy);color:#fff;
+    padding:0;vertical-align:top;
+    border-right:1px solid rgba(255,255,255,.15);
+    border-bottom:2px solid rgba(255,255,255,.2);
+    position:sticky;top:0;z-index:20;
+  }
+  thead.head-gyogwa  th{background:var(--gyogwa);}
+  thead.head-nonsul  th{background:var(--nonsul);}
+  thead.head-hakjong th{background:var(--hakjong);}
+
+  .th-inner{padding:8px 6px 0;}
+  .th-label{font-size:12px;font-weight:700;white-space:nowrap;display:block;margin-bottom:4px;}
+
+  /* ── Excel-style column filter ── */
+  .col-filter-wrap{position:relative;padding:4px 6px 5px;}
+  .col-filter-btn{
+    display:flex;align-items:center;justify-content:space-between;gap:4px;
+    width:100%;padding:3px 7px;
+    background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);
+    border-radius:5px;cursor:pointer;font-size:11px;color:#fff;font-family:inherit;
+    transition:background .15s;white-space:nowrap;
+  }
+  .col-filter-btn:hover{background:rgba(255,255,255,.28);}
+  .col-filter-btn.active{background:rgba(255,230,100,.35);border-color:#FCD34D;color:#FCD34D;}
+  .col-filter-btn .arrow{font-size:9px;opacity:.7;}
+
+  /* ── Dropdown panel ── */
+  .col-dropdown{
+    display:none;position:absolute;top:100%;left:0;z-index:200;
+    min-width:220px;max-width:320px;max-height:340px;
+    background:#fff;border:2px solid var(--blue);border-radius:10px;
+    box-shadow:0 8px 30px rgba(0,0,0,.18);overflow:hidden;
+  }
+  .col-dropdown.open{display:flex;flex-direction:column;}
+  .dd-search{padding:8px;border-bottom:1px solid var(--mgray);}
+  .dd-search input{width:100%;padding:6px 10px;border:1px solid var(--mgray);border-radius:6px;font-size:12px;font-family:inherit;}
+  .dd-search input:focus{outline:none;border-color:var(--blue);}
+  .dd-actions{display:flex;gap:6px;padding:6px 8px;border-bottom:1px solid var(--mgray);}
+  .dd-actions button{flex:1;padding:4px;font-size:11px;font-weight:700;border-radius:5px;border:none;cursor:pointer;font-family:inherit;}
+  .btn-all{background:var(--lgreen);color:var(--green);}
+  .btn-none{background:var(--lred);color:var(--red);}
+  .dd-list{overflow-y:auto;max-height:220px;padding:4px 0;}
+  .dd-item{display:flex;align-items:center;gap:8px;padding:5px 12px;cursor:pointer;transition:background .1s;font-size:12px;}
+  .dd-item:hover{background:#F0F7FF;}
+  .dd-item input[type=checkbox]{accent-color:var(--blue);width:14px;height:14px;cursor:pointer;}
+  .dd-item label{cursor:pointer;color:#1E293B;white-space:pre-wrap;word-break:break-all;}
+  .dd-footer{padding:8px;border-top:1px solid var(--mgray);text-align:right;}
+  .btn-apply{padding:5px 16px;background:var(--blue);color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;}
+  .btn-apply:hover{background:var(--dblue);}
+
+  /* ── TBODY ── */
+  tbody tr{border-bottom:1px solid var(--mgray);transition:background .12s;}
+  tbody tr:hover{background:#F0F7FF !important;}
+  tbody tr.univ-first{border-top:2px solid #CBD5E1;}
+  tbody td{padding:7px 8px;vertical-align:middle;line-height:1.4;}
+  tbody td.td-univ{font-weight:800;color:var(--navy);font-size:13px;background:#EFF6FF;white-space:nowrap;}
+  tbody td.td-jeonhyeong{font-weight:600;color:#334155;font-size:12px;}
+  tbody td.td-num{text-align:center;font-weight:700;}
+  tbody td.td-inc{text-align:center;font-weight:700;font-size:12px;}
+  tbody td.td-inc.up{color:var(--green);}
+  tbody td.td-inc.down{color:var(--red);}
+  tbody td.td-inc.same{color:var(--gray);}
+  tbody td.td-suneung{font-size:12px;}
+  tbody td.td-tabgu{text-align:center;font-size:12px;white-space:nowrap;}
+  tbody td.td-hankuksa{text-align:center;font-size:12px;}
+  tbody td.td-jeonbub{font-size:11px;color:#334155;}
+  tbody td.td-gyemol{font-size:12px;}
+  tbody td.td-type{text-align:center;}
+
+  .type-pill{display:inline-block;padding:2px 7px;border-radius:12px;font-size:11px;font-weight:700;white-space:nowrap;}
+  .pill-gyogwa{background:var(--lgyogwa);color:var(--gyogwa);}
+  .pill-nonsul{background:var(--lpurple);color:var(--nonsul);}
+  .pill-hakjong{background:var(--lteal);color:var(--teal);}
+  .hankuksa-badge{display:inline-block;background:var(--lamber);color:var(--amber);padding:1px 7px;border-radius:10px;font-weight:700;font-size:11px;}
+  .no-data{color:#94A3B8;font-size:12px;}
+  mark{background:#FEF08A;color:#1E293B;border-radius:2px;padding:0 1px;}
+
+  .empty-state{text-align:center;padding:60px 20px;color:var(--gray);}
+  .empty-state .icon{font-size:40px;margin-bottom:12px;}
+
+  .notes-box{margin:8px 16px;background:var(--lamber);border-left:4px solid var(--amber);border-radius:6px;padding:9px 14px;font-size:11px;color:#78350F;}
+
+  .site-footer{background:var(--navy);color:#94A3B8;text-align:center;padding:14px;font-size:12px;}
+  .site-footer strong{color:var(--amber);}
+
+  @media(max-width:640px){
+    .stats-bar{grid-template-columns:repeat(2,1fr);}
+    .site-header h1{font-size:16px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <h1>2027학년도 <span>주요22개대 수능최저</span> 적용 전형 검색기</h1>
+  <p>교과전형 · 논술전형 · 학생부종합전형(학종) | 엑셀 스타일 칼럼 필터 지원</p>
+  <div class="header-badges">
+    <span class="badge badge-gyogwa">교과 7,823명</span>
+    <span class="badge badge-nonsul">논술 4,826명</span>
+    <span class="badge badge-hakjong">학종 3,650명</span>
+    <span class="badge badge-total">합계 16,299명</span>
+  </div>
+</header>
+
+<div class="stats-bar">
+  <div class="stat-card total"><div class="stat-num total">16,299</div><div class="stat-label">수능최저 적용 총 모집인원</div><div class="stat-change">교과+논술+학종 합산</div></div>
+  <div class="stat-card gyogwa"><div class="stat-num gyogwa">7,823</div><div class="stat-label">교과전형 (19개교)</div><div class="stat-change down">▼ 36명 감소</div></div>
+  <div class="stat-card nonsul"><div class="stat-num nonsul">4,826</div><div class="stat-label">논술전형 (18개교)</div><div class="stat-change up">▲ 341명 증가</div></div>
+  <div class="stat-card hakjong"><div class="stat-num hakjong">3,650</div><div class="stat-label">학종 (12개교)</div><div class="stat-change up">▲ 209명 증가</div></div>
+</div>
+
+<div class="filter-panel">
+  <div class="filter-row">
+    <div class="type-tabs">
+      <button class="type-tab active-all" onclick="setType('all',this)">전체</button>
+      <button class="type-tab" onclick="setType('gyogwa',this)">교과전형</button>
+      <button class="type-tab" onclick="setType('nonsul',this)">논술전형</button>
+      <button class="type-tab" onclick="setType('hakjong',this)">학종</button>
+    </div>
+    <div class="search-box">
+      <span class="icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="대학·전형·수능최저·계열 키워드 검색..." oninput="applyFilters()">
+    </div>
+    <button class="btn-reset" onclick="resetAll()">🔄 전체 초기화</button>
+  </div>
+</div>
+
+<div class="notes-box">
+  📌 <strong>칼럼 헤더의 ▼ 버튼</strong>을 클릭하면 해당 칼럼에서 엑셀처럼 값을 선택해 필터링할 수 있습니다. 여러 칼럼을 동시에 필터링하면 AND 조건으로 적용됩니다.
+</div>
+
+<div class="result-info">
+  <span>검색 결과:</span>
+  <span class="result-count" id="resultCount">0개</span>
+  <span>전형</span>
+  <div class="active-filter-chips" id="activeChips"></div>
+</div>
+
+<div class="table-wrapper">
+<table id="mainTable">
+<thead id="tableHead" class="head-mixed">
+<tr id="theadRow"></tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+<div class="empty-state" id="emptyState" style="display:none">
+  <div class="icon">🔍</div>
+  <p>검색 결과가 없습니다. 다른 조건으로 검색해 보세요.</p>
+</div>
+</div>
+
+<footer class="site-footer">
+  <strong>김휘창입시컨설팅</strong> | 맥에듀테크 | 시대학원 AI입시연구소 | ipsiai.com<br>
+  ※ 본 자료는 2027학년도 전형계획 기준이며, 세부 사항은 각 대학 공식 입학 자료를 반드시 확인하세요.
+</footer>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════════════════════
+const RAW=[
+  // ─ 교과 ─
+  {type:"gyogwa",univ:"단국대",jeonhyeong:"지역균형선발",m27:251,m26:252,gyemol:"전체",suneung:"국수영탐 중 2개합 6등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:"교과95+출결5"},
+  {type:"gyogwa",univ:"단국대",jeonhyeong:"지역균형선발",m27:"",m26:"",gyemol:"인문 자연 체육",suneung:"국수영탐 중 2개합 8등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:""},
+  {type:"gyogwa",univ:"단국대",jeonhyeong:"학생부교과우수자",m27:517,m26:519,gyemol:"공공정책학과(야)",suneung:"국수영 중 1개 4등급",tabgu:"-",hankuksa:"-",jbub:"교과95+출결5"},
+  {type:"gyogwa",univ:"단국대",jeonhyeong:"학생부교과우수자",m27:"",m26:"",gyemol:"간호학과",suneung:"국수영탐 중 2개합 5등급 이내",tabgu:"-",hankuksa:"-",jbub:""},
+  {type:"gyogwa",univ:"단국대",jeonhyeong:"학생부교과우수자",m27:"",m26:"",gyemol:"의예",suneung:"국수(미/기)·영과 중 수 포함 4개합 4등급 이내",tabgu:"-",hankuksa:"-",jbub:""},
+  {type:"gyogwa",univ:"단국대",jeonhyeong:"지역메디바이오인재",m27:104,m26:54,gyemol:"치의예",suneung:"국수(미/기)·영과 중 수 포함 3개합 5등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:"교과95+출결5"},
+  {type:"gyogwa",univ:"단국대",jeonhyeong:"지역메디바이오인재",m27:"",m26:"",gyemol:"약학",suneung:"국수(미/기)·영과 중 수 포함 3개합 6등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:""},
+  {type:"gyogwa",univ:"고려대",jeonhyeong:"학교추천",m27:648,m26:651,gyemol:"인문 자연",suneung:"국수영탐 중 3개합 7등급 이내",tabgu:"상위 1과목",hankuksa:"4등급",jbub:"교과90+서류10"},
+  {type:"gyogwa",univ:"고려대",jeonhyeong:"학교추천",m27:"",m26:"",gyemol:"의예",suneung:"국수영탐 4개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"4등급",jbub:""},
+  {type:"gyogwa",univ:"국민대",jeonhyeong:"학교장추천",m27:591,m26:601,gyemol:"인문 자유전공(A) 미래융합전공(A)",suneung:"국수영탐 중 2개합 6이내",tabgu:"상위 1과목",hankuksa:"-",jbub:"교과100"},
+  {type:"gyogwa",univ:"국민대",jeonhyeong:"학교장추천",m27:"",m26:"",gyemol:"자연 자유전공(B) 미래융합전공(B)",suneung:"국수영탐 중 2개합 6이내",tabgu:"상위 1과목",hankuksa:"-",jbub:""},
+  {type:"gyogwa",univ:"경희대",jeonhyeong:"지역균형",m27:514,m26:509,gyemol:"인문/자연 자율/자유전공학부",suneung:"국수영탐 중 2개합 5등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:"교과70+교과종합평가30"},
+  {type:"gyogwa",univ:"경희대",jeonhyeong:"지역균형",m27:"",m26:"",gyemol:"의예 한의예(인문/자연) 치의예 약학",suneung:"국수영탐 중 3개합 4등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:""},
+  {type:"gyogwa",univ:"경희대",jeonhyeong:"지역균형",m27:"",m26:"",gyemol:"예술 체육",suneung:"국수영탐 중 1개 3등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:""},
+  {type:"gyogwa",univ:"연세대",jeonhyeong:"추천형",m27:508,m26:529,gyemol:"인문",suneung:"국수탐 중 국 또는 수 포함 2개합 4등급 이내, 영어 3등급 이내",tabgu:"2과목 평균",hankuksa:"4등급",jbub:"교과100"},
+  {type:"gyogwa",univ:"연세대",jeonhyeong:"추천형",m27:"",m26:"",gyemol:"자연(일반)",suneung:"국수탐 중 수 포함 2개합 5등급 이내, 영어 3등급 이내",tabgu:"2과목 평균",hankuksa:"4등급",jbub:""},
+  {type:"gyogwa",univ:"연세대",jeonhyeong:"추천형",m27:"",m26:"",gyemol:"자연(의예 치의예 약학)",suneung:"국수탐 중 국 또는 수 포함 1등급 2개 이상, 영어 3등급 이내",tabgu:"2과목 평균",hankuksa:"4등급",jbub:""},
+  {type:"gyogwa",univ:"연세대",jeonhyeong:"추천형",m27:"",m26:"",gyemol:"통합(융통계 생활과학대학 간호)",suneung:"인문/자연(일반) 수능최저 중 1개 만족",tabgu:"2과목 평균",hankuksa:"4등급",jbub:""},
+  {type:"gyogwa",univ:"중앙대",jeonhyeong:"지역균형",m27:498,m26:503,gyemol:"전체(약학 제외)",suneung:"국수영탐 중 3개합 7등급 이내",tabgu:"상위 1과목",hankuksa:"4등급",jbub:"교과90+출결10"},
+  {type:"gyogwa",univ:"중앙대",jeonhyeong:"지역균형",m27:"",m26:"",gyemol:"약학",suneung:"국수영탐 중 4개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"4등급",jbub:""},
+  {type:"gyogwa",univ:"숭실대",jeonhyeong:"교과우수자",m27:450,m26:476,gyemol:"전체",suneung:"국수영탐 중 2개합 6등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:"교과100"},
+  {type:"gyogwa",univ:"인하대",jeonhyeong:"지역균형",m27:447,m26:413,gyemol:"인문",suneung:"국수영탐 중 2개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:"교과100"},
+  {type:"gyogwa",univ:"인하대",jeonhyeong:"지역균형",m27:"",m26:"",gyemol:"자연(의예 제외)",suneung:"국수영탐 중 2개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:""},
+  {type:"gyogwa",univ:"인하대",jeonhyeong:"지역균형",m27:"",m26:"",gyemol:"의예",suneung:"국수영탐 중 3개합 4등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:""},
+  {type:"gyogwa",univ:"성균관대",jeonhyeong:"추천인재",m27:429,m26:416,gyemol:"인문과학계열 사회과학계열 경영 사범대 영상 의상 자연과학계열 공학계열 건설환경공 건축(5년제)",suneung:"국수영탐 중 3개합 7등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:"교과80+교과정성20"},
+  {type:"gyogwa",univ:"성균관대",jeonhyeong:"추천인재",m27:"",m26:"",gyemol:"자유전공계열 글로벌리더 글로벌경제 전자전기공 소프트웨어 반도체융합공 에너지 글로벌바이오메디컬공",suneung:"국수영탐 중 3개합 6등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:""},
+  {type:"gyogwa",univ:"성균관대",jeonhyeong:"추천인재",m27:"",m26:"",gyemol:"의예",suneung:"국수영탐 4개합 5등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:""},
+  {type:"gyogwa",univ:"세종대",jeonhyeong:"지역균형",m27:398,m26:420,gyemol:"자유전공학부",suneung:"국수영탐 중 2개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:"교과100"},
+  {type:"gyogwa",univ:"세종대",jeonhyeong:"지역균형",m27:"",m26:"",gyemol:"인문 자연",suneung:"국수영탐 중 2개합 6등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:""},
+  {type:"gyogwa",univ:"세종대",jeonhyeong:"항공시스템공학 특별",m27:23,m26:25,gyemol:"항공시스템공학전공",suneung:"국수영탐 중 4개합 10등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:"1단계:교과100(5배수), 2단계:1단계100+공군주관 합/불전형"},
+  {type:"gyogwa",univ:"이화여대",jeonhyeong:"고교추천",m27:377,m26:377,gyemol:"전체",suneung:"국수영탐 중 2개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:"교과100"},
+  {type:"gyogwa",univ:"한국외대",jeonhyeong:"학교장추천",m27:375,m26:380,gyemol:"영어대학 서양어대학 아시아언어문화대학 중국학대학 일본학대학 사회과학대학 상경대학 AI융합대학 경영학부 국제학부 L&D학부 L&T학부 자유전공학부(서울)",suneung:"국수영탐 중 2개합 4등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:"교과100"},
+  {type:"gyogwa",univ:"한국외대",jeonhyeong:"학교장추천",m27:"",m26:"",gyemol:"인문대학 국가전략언어대학 경상대학 자연과학대학 공과대학 C&T융합대학 바이오메디컬공학부 융합인재학부 기후변화융합학부 자유전공학부(글로벌)",suneung:"국수영탐 중 2개합 6등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:""},
+  {type:"gyogwa",univ:"아주대",jeonhyeong:"고교추천",m27:365,m26:361,gyemol:"전체(의학 제외)",suneung:"국수영탐 중 2개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:"교과100"},
+  {type:"gyogwa",univ:"아주대",jeonhyeong:"고교추천",m27:"",m26:"",gyemol:"의학",suneung:"국수영탐 4개합 6등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:""},
+  {type:"gyogwa",univ:"한양대",jeonhyeong:"추천형",m27:336,m26:341,gyemol:"전체(의예과 예체능 일부 학과 미선발)",suneung:"국수영탐 중 3개합 7등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:"교과90+교과정성10"},
+  {type:"gyogwa",univ:"홍익대",jeonhyeong:"학교장추천",m27:307,m26:307,gyemol:"전체",suneung:"국수영탐 중 2개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"4등급",jbub:"교과100"},
+  {type:"gyogwa",univ:"가톨릭대",jeonhyeong:"지역균형",m27:261,m26:295,gyemol:"전체(의학계열 제외) / 자유전공학부 인문사회계열 자연공학계열",suneung:"국수영탐 중 2개합 7등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:"교과100"},
+  {type:"gyogwa",univ:"가톨릭대",jeonhyeong:"지역균형",m27:"",m26:"",gyemol:"의예",suneung:"국수영탐 중 4개합 5등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:""},
+  {type:"gyogwa",univ:"가톨릭대",jeonhyeong:"지역균형",m27:"",m26:"",gyemol:"간호",suneung:"국수영탐 중 3개합 7등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:""},
+  {type:"gyogwa",univ:"서울시립대",jeonhyeong:"지역균형선발",m27:241,m26:245,gyemol:"전체",suneung:"국수영탐 중 3개합 8등급 이내",tabgu:"상위 1과목",hankuksa:"4등급",jbub:"교과80+교과정성20"},
+  {type:"gyogwa",univ:"서강대",jeonhyeong:"지역균형",m27:178,m26:180,gyemol:"전체",suneung:"국수영탐 중 3개합 4등급 이내",tabgu:"상위 1과목",hankuksa:"4등급",jbub:"교과100"},
+  {type:"gyogwa",univ:"숙명여대",jeonhyeong:"지역균형선발",m27:5,m26:5,gyemol:"약학",suneung:"국수영탐 중 수 포함 3개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:"교과70+서류30"},
+
+  // ─ 논술 ─
+  {type:"nonsul",univ:"경희대",jeonhyeong:"논술우수자",m27:471,m26:474,gyemol:"인문/자연 자유전공학부",suneung:"국수영탐 중 2개합 5등급 이내",tabgu:"2과목 평균",hankuksa:"5등급",jbub:"논술100"},
+  {type:"nonsul",univ:"경희대",jeonhyeong:"논술우수자",m27:"",m26:"",gyemol:"의예 한의예(인문/자연) 치의예 약학",suneung:"국수영탐 중 3개합 4등급 이내",tabgu:"2과목 평균",hankuksa:"5등급",jbub:""},
+  {type:"nonsul",univ:"경희대",jeonhyeong:"논술우수자",m27:"",m26:"",gyemol:"예술 체육",suneung:"국수영탐 중 1개 3등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:""},
+  {type:"nonsul",univ:"한국외대",jeonhyeong:"논술",m27:452,m26:468,gyemol:"영어대학 서양어대학 아시아언어문화대학 중국학대학 일본학대학 사회과학대학 상경대학 AI융합대학 경영학부 국제학부 L&D학부 L&T학부 자유전공학부(서울)",suneung:"국수영탐 중 2개합 4등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:"논술100"},
+  {type:"nonsul",univ:"한국외대",jeonhyeong:"논술",m27:"",m26:"",gyemol:"인문대학 국가전략언어대학 경상대학 자연과학대학 공과대학 C&T융합대학 바이오메디컬공 융합인재학부 기후변화융합학부 자유전공학부(글로벌)",suneung:"국수영탐 중 2개합 6등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:""},
+  {type:"nonsul",univ:"홍익대",jeonhyeong:"논술",m27:384,m26:384,gyemol:"전체",suneung:"국수영탐 중 2개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"4등급",jbub:"논술90+교과10"},
+  {type:"nonsul",univ:"성균관대",jeonhyeong:"논술위주",m27:381,m26:386,gyemol:"글로벌융합 인문과학계열 사회과학계열 경영 자연과학계열 공학계열 건설환경공",suneung:"국수영탐 중 3개합 6등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:"논술100"},
+  {type:"nonsul",univ:"성균관대",jeonhyeong:"논술위주",m27:"",m26:"",gyemol:"자유전공계열 글로벌리더 글로벌경제 전자전기공 반도체시스템공 소프트웨어 글로벌바이오메디컬공 지능형소프트웨어 약학 반도체융합공 에너지",suneung:"국수영탐 중 3개합 5등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:""},
+  {type:"nonsul",univ:"성균관대",jeonhyeong:"논술위주",m27:"",m26:"",gyemol:"의예",suneung:"국수영탐 4개합 5등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:""},
+  {type:"nonsul",univ:"고려대",jeonhyeong:"논술",m27:349,m26:350,gyemol:"의예",suneung:"국수영탐 4개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"4등급",jbub:"논술100"},
+  {type:"nonsul",univ:"고려대",jeonhyeong:"논술",m27:"",m26:"",gyemol:"인문 자연",suneung:"국수영탐 4개합 8등급 이내",tabgu:"상위 1과목",hankuksa:"4등급",jbub:""},
+  {type:"nonsul",univ:"고려대",jeonhyeong:"논술",m27:"",m26:"",gyemol:"인문",suneung:"국수영탐 중 2개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"4등급",jbub:""},
+  {type:"nonsul",univ:"고려대",jeonhyeong:"논술",m27:"",m26:"",gyemol:"자연",suneung:"국수영탐 중 수 또는 과 포함 2개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"4등급",jbub:""},
+  {type:"nonsul",univ:"동국대",jeonhyeong:"논술",m27:343,m26:293,gyemol:"컴퓨터AI학부(인문)",suneung:"국수영탐 중 수 포함 2개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"4등급",jbub:"논술70+교과20+출결10"},
+  {type:"nonsul",univ:"동국대",jeonhyeong:"논술",m27:"",m26:"",gyemol:"컴퓨터AI학부(자연)",suneung:"국수영탐 중 수 또는 과 포함 2개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"4등급",jbub:""},
+  {type:"nonsul",univ:"동국대",jeonhyeong:"논술",m27:"",m26:"",gyemol:"경찰행정",suneung:"국수영탐 중 3개합 4등급 이내",tabgu:"상위 1과목",hankuksa:"4등급",jbub:""},
+  {type:"nonsul",univ:"동국대",jeonhyeong:"논술",m27:"",m26:"",gyemol:"약학",suneung:"국수영탐 중 3개합 6등급 이내",tabgu:"상위 1과목",hankuksa:"4등급",jbub:""},
+  {type:"nonsul",univ:"동국대",jeonhyeong:"논술",m27:"",m26:"",gyemol:"인문 자연",suneung:"국수영탐 중 3개합 6등급 이내",tabgu:"상위 1과목",hankuksa:"4등급",jbub:""},
+  {type:"nonsul",univ:"중앙대",jeonhyeong:"논술(일반형)",m27:343,m26:"신설",gyemol:"인문 자연",suneung:"국수영탐 중 3개합 4등급 이내",tabgu:"상위 1과목",hankuksa:"4등급",jbub:"논술70+교과20+출결10"},
+  {type:"nonsul",univ:"중앙대",jeonhyeong:"논술(일반형)",m27:"",m26:"",gyemol:"약학",suneung:"국수영탐 중 4개합 5등급 이내",tabgu:"2과목 평균",hankuksa:"4등급",jbub:""},
+  {type:"nonsul",univ:"중앙대",jeonhyeong:"논술(일반형)",m27:"",m26:"",gyemol:"의학",suneung:"국수영탐 중 4개합 4등급 이내",tabgu:"2과목 평균",hankuksa:"4등급",jbub:""},
+  {type:"nonsul",univ:"세종대",jeonhyeong:"논술우수자",m27:340,m26:344,gyemol:"전체",suneung:"국수영탐 중 2개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:"논술80+교과20"},
+  {type:"nonsul",univ:"건국대",jeonhyeong:"KU논술우수자",m27:325,m26:328,gyemol:"인문 자연 KU자유전공학부",suneung:"국수영탐 중 2개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"5등급",jbub:"논술100"},
+  {type:"nonsul",univ:"건국대",jeonhyeong:"KU논술우수자",m27:"",m26:"",gyemol:"수의예",suneung:"국수영탐 중 4개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"5등급",jbub:""},
+  {type:"nonsul",univ:"이화여대",jeonhyeong:"논술",m27:297,m26:297,gyemol:"인문 자연(의예 약학 제외)",suneung:"국수영탐 중 국 포함 2개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:"논술100"},
+  {type:"nonsul",univ:"이화여대",jeonhyeong:"논술",m27:"",m26:"",gyemol:"의예",suneung:"국수영탐 중 4개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:""},
+  {type:"nonsul",univ:"이화여대",jeonhyeong:"논술",m27:"",m26:"",gyemol:"약학",suneung:"국수영탐 중 4개합 6등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:""},
+  {type:"nonsul",univ:"숭실대",jeonhyeong:"논술우수자",m27:246,m26:248,gyemol:"스크랜턴학부",suneung:"국수영탐 중 3개합 5등급 이내",tabgu:"-",hankuksa:"-",jbub:"논술90+교과10"},
+  {type:"nonsul",univ:"숭실대",jeonhyeong:"논술우수자",m27:"",m26:"",gyemol:"전체",suneung:"국수영탐 중 2개합 6등급 이내",tabgu:"-",hankuksa:"-",jbub:""},
+  {type:"nonsul",univ:"한양대",jeonhyeong:"논술",m27:223,m26:233,gyemol:"전체(의예과 제외)",suneung:"국수영탐 중 3개합 7등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:"논술100"},
+  {type:"nonsul",univ:"한양대",jeonhyeong:"논술",m27:"",m26:"",gyemol:"의예",suneung:"국수영탐 중 3개합 4등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:""},
+  {type:"nonsul",univ:"숙명여대",jeonhyeong:"논술",m27:214,m26:214,gyemol:"인문 자연(약학 제외)",suneung:"국수영탐 중 수 포함 3개합 4등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:"논술90+교과10"},
+  {type:"nonsul",univ:"숙명여대",jeonhyeong:"논술",m27:"",m26:"",gyemol:"약학",suneung:"국수영탐 중 수 포함 3개합 4등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:""},
+  {type:"nonsul",univ:"국민대",jeonhyeong:"논술",m27:206,m26:226,gyemol:"인문",suneung:"국수영탐 중 2개합 6등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:"논술100"},
+  {type:"nonsul",univ:"국민대",jeonhyeong:"논술",m27:"",m26:"",gyemol:"자연",suneung:"국수영탐 중 2개합 6등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:""},
+  {type:"nonsul",univ:"서강대",jeonhyeong:"논술",m27:171,m26:172,gyemol:"전체",suneung:"국수영탐 중 3개합 7등급 이내",tabgu:"상위 1과목",hankuksa:"4등급",jbub:"논술100"},
+  {type:"nonsul",univ:"가톨릭대",jeonhyeong:"논술",m27:44,m26:45,gyemol:"의예",suneung:"국수영탐 중 3개합 4등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:"논술100"},
+  {type:"nonsul",univ:"가톨릭대",jeonhyeong:"논술",m27:"",m26:"",gyemol:"약학",suneung:"국수영탐 중 3개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:""},
+  {type:"nonsul",univ:"가톨릭대",jeonhyeong:"논술",m27:"",m26:"",gyemol:"간호",suneung:"국수영탐 중 3개합 7등급 이내",tabgu:"-",hankuksa:"-",jbub:""},
+  {type:"nonsul",univ:"아주대",jeonhyeong:"논술",m27:25,m26:15,gyemol:"의학",suneung:"국수영탐 4개합 6등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:"논술80+교과20"},
+  {type:"nonsul",univ:"아주대",jeonhyeong:"논술",m27:"",m26:"",gyemol:"약학",suneung:"국수영탐 중 3개합 5등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:""},
+  {type:"nonsul",univ:"인하대",jeonhyeong:"논술우수자",m27:12,m26:8,gyemol:"의예",suneung:"국수영탐 중 3개 각 1등급",tabgu:"2과목 평균",hankuksa:"-",jbub:"논술80+교과20"},
+
+  // ─ 학종 ─
+  {type:"hakjong",univ:"연세대",jeonhyeong:"활동우수",m27:760,m26:729,gyemol:"인문",suneung:"국수탐 중 국 또는 수 포함 2개합 4등급 이내, 영어 3등급 이내",tabgu:"2과목 평균",hankuksa:"4등급",jbub:"1단계:서류100(4배수), 2단계:1단계60+면접40"},
+  {type:"hakjong",univ:"연세대",jeonhyeong:"활동우수",m27:"",m26:"",gyemol:"자연(일반)",suneung:"국수탐 중 수 포함 2개합 5등급 이내, 영어 3등급 이내",tabgu:"2과목 평균",hankuksa:"4등급",jbub:""},
+  {type:"hakjong",univ:"연세대",jeonhyeong:"활동우수",m27:"",m26:"",gyemol:"자연(의예 치의예 약학)",suneung:"국수탐 중 수 또는 과 포함 1등급 2개 이상, 영어 3등급 이내",tabgu:"2과목 평균",hankuksa:"4등급",jbub:""},
+  {type:"hakjong",univ:"연세대",jeonhyeong:"활동우수",m27:"",m26:"",gyemol:"통합(융통계 생활과학대학 간호)",suneung:"인문/자연(일반) 수능최저 중 1개 만족",tabgu:"2과목 평균",hankuksa:"4등급",jbub:""},
+  {type:"hakjong",univ:"연세대",jeonhyeong:"국제형-국내고",m27:175,m26:160,gyemol:"전체",suneung:"국수탐 중 국 또는 수 포함 2개합 5등급 이내, 영어 2등급 이내",tabgu:"2과목 평균",hankuksa:"4등급",jbub:""},
+  {type:"hakjong",univ:"이화여대",jeonhyeong:"미래인재(서류형)",m27:909,m26:910,gyemol:"인문",suneung:"국수영탐 중 국 포함 2개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:"서류100"},
+  {type:"hakjong",univ:"이화여대",jeonhyeong:"미래인재(서류형)",m27:"",m26:"",gyemol:"자연(의예 약학 제외)",suneung:"국수영탐 중 수 포함 2개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:""},
+  {type:"hakjong",univ:"이화여대",jeonhyeong:"미래인재(서류형)",m27:"",m26:"",gyemol:"의예",suneung:"국수영탐 중 4개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:""},
+  {type:"hakjong",univ:"이화여대",jeonhyeong:"미래인재(서류형)",m27:"",m26:"",gyemol:"약학",suneung:"국수영탐 중 4개합 6등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:""},
+  {type:"hakjong",univ:"이화여대",jeonhyeong:"미래인재(서류형)",m27:"",m26:"",gyemol:"스크랜튼학부 스크랜튼학과",suneung:"국수영탐 중 3개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:""},
+  {type:"hakjong",univ:"이화여대",jeonhyeong:"미래인재(서류형)",m27:"",m26:"",gyemol:"스크랜튼대학 국제학부",suneung:"국수영탐 중 국 포함 2개합 5등급 이내, 영어 2등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:""},
+  {type:"hakjong",univ:"고려대",jeonhyeong:"학업우수",m27:901,m26:871,gyemol:"인문 자연",suneung:"국수영탐 중 3개합 7등급 이내",tabgu:"상위 1과목",hankuksa:"4등급",jbub:"서류100"},
+  {type:"hakjong",univ:"고려대",jeonhyeong:"학업우수",m27:"",m26:"",gyemol:"의예",suneung:"국수영탐 4개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"4등급",jbub:""},
+  {type:"hakjong",univ:"서울대",jeonhyeong:"지역균형",m27:514,m26:509,gyemol:"전체",suneung:"국수영탐 중 3개합 7등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:"1단계:서류100(3배수), 2단계:1단계70+면접30"},
+  {type:"hakjong",univ:"홍익대",jeonhyeong:"학교생활우수자",m27:467,m26:466,gyemol:"전체",suneung:"국수영탐 중 2개합 5등급 이내",tabgu:"상위 1과목",hankuksa:"4등급",jbub:"서류100"},
+  {type:"hakjong",univ:"성균관대",jeonhyeong:"융합인재",m27:332,m26:315,gyemol:"전체",suneung:"국수영탐 중 3개합 6등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:"서류100"},
+  {type:"hakjong",univ:"한양대",jeonhyeong:"추천형",m27:199,m26:199,gyemol:"전체(의예과 제외)",suneung:"국수영탐 중 3개합 7등급 이내",tabgu:"상위 1과목",hankuksa:"-",jbub:"서류100"},
+  {type:"hakjong",univ:"한양대",jeonhyeong:"추천형",m27:"",m26:"",gyemol:"의예",suneung:"국수영탐 4개합 4등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:""},
+  {type:"hakjong",univ:"중앙대",jeonhyeong:"성장형인재",m27:108,m26:"신설",gyemol:"인문 자연",suneung:"국수영탐 중 3개합 6등급 이내",tabgu:"상위 1과목",hankuksa:"4등급",jbub:"1단계:서류100(5배수), 2단계:1단계70+면접30"},
+  {type:"hakjong",univ:"중앙대",jeonhyeong:"성장형인재",m27:"",m26:"",gyemol:"약학",suneung:"국수영탐 중 4개합 5등급 이내",tabgu:"-",hankuksa:"4등급",jbub:""},
+  {type:"hakjong",univ:"중앙대",jeonhyeong:"성장형인재",m27:"",m26:"",gyemol:"의학",suneung:"국수영탐 중 4개합 4등급 이내",tabgu:"2과목 평균",hankuksa:"4등급",jbub:""},
+  {type:"hakjong",univ:"경희대",jeonhyeong:"네오르네상스",m27:81,m26:81,gyemol:"의예 치의예 약학 한의예(인문/자연)",suneung:"국수영탐 중 3개합 4등급 이내",tabgu:"2과목 평균",hankuksa:"5등급",jbub:"1단계:서류100(4배수), 2단계:1단계70+면접30"},
+  {type:"hakjong",univ:"아주대",jeonhyeong:"ACE",m27:55,m26:32,gyemol:"의학",suneung:"국수영탐 4개합 6등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:"1단계:서류100(3배수), 2단계:1단계70+면접30"},
+  {type:"hakjong",univ:"아주대",jeonhyeong:"ACE",m27:"",m26:"",gyemol:"약학",suneung:"국수영탐 중 3개합 5등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:""},
+  {type:"hakjong",univ:"단국대",jeonhyeong:"DKU인재-면접형",m27:50,m26:25,gyemol:"의예 치의예",suneung:"국수(미/기)·영과 중 수 포함 2개합 5등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:"1단계:서류100(3배수), 2단계:1단계70+면접30"},
+  {type:"hakjong",univ:"단국대",jeonhyeong:"DKU인재-면접형",m27:"",m26:"",gyemol:"약학",suneung:"국수(미/기)·영과 중 수 포함 3개합 6등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:""},
+  {type:"hakjong",univ:"가톨릭대",jeonhyeong:"학교장추천",m27:34,m26:33,gyemol:"약학",suneung:"국수영탐 중 3개합 4등급 이내",tabgu:"상위 1과목",hankuksa:"4등급",jbub:"1단계:서류100(4배수), 2단계:1단계70+면접30"},
+  {type:"hakjong",univ:"가톨릭대",jeonhyeong:"학교장추천",m27:"",m26:"",gyemol:"의학",suneung:"국수영탐 중 3개합 4등급 이내",tabgu:"2과목 평균",hankuksa:"-",jbub:""},
+];
+
+// ══════════════════════════════════════════════════════════════════
+// COLUMNS CONFIG
+// ══════════════════════════════════════════════════════════════════
+const COLS = [
+  {key:"type",    label:"전형 유형",    width:"70px",  align:"center"},
+  {key:"univ",    label:"대학",         width:"68px",  align:"center"},
+  {key:"jeonhyeong",label:"전형명",    width:"100px", align:"left"},
+  {key:"m27",     label:"2027",         width:"46px",  align:"center"},
+  {key:"m26",     label:"2026",         width:"46px",  align:"center"},
+  {key:"inc",     label:"증감",         width:"44px",  align:"center"},
+  {key:"gyemol",  label:"계열/모집단위",width:"150px", align:"left"},
+  {key:"suneung", label:"수능최저기준", width:"210px", align:"left"},
+  {key:"tabgu",   label:"탐구 반영",    width:"78px",  align:"center"},
+  {key:"hankuksa",label:"한국사",       width:"54px",  align:"center"},
+  {key:"jbub",    label:"전형방법",     width:"140px", align:"left"},
+];
+
+// ══════════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════════
+let currentType = 'all';
+let searchTerm  = '';
+// colFilters: { key: Set of allowed values } — null = no filter
+const colFilters = {};
+COLS.forEach(c => colFilters[c.key] = null);
+let openDropdown = null; // currently open column key
+
+// ══════════════════════════════════════════════════════════════════
+// DERIVE displayable value for a row + column
+// ══════════════════════════════════════════════════════════════════
+function cellVal(d, key) {
+  if (key === 'type') return d.type === 'gyogwa' ? '교과' : d.type === 'nonsul' ? '논술' : '학종';
+  if (key === 'inc') {
+    if (d.m27 === '' || d.m26 === '') return '';
+    if (typeof d.m26 === 'string') return d.m26;
+    const v = d.m27 - d.m26;
+    return v > 0 ? '+'+v : String(v);
+  }
+  return String(d[key] ?? '');
+}
+
+// ══════════════════════════════════════════════════════════════════
+// BUILD THEAD with Excel-style filter buttons
+// ══════════════════════════════════════════════════════════════════
+function buildHead() {
+  const tr = document.getElementById('theadRow');
+  tr.innerHTML = '';
+  COLS.forEach(col => {
+    const th = document.createElement('th');
+    th.style.width = col.width;
+    th.style.minWidth = col.width;
+
+    const inner = document.createElement('div');
+    inner.className = 'th-inner';
+    inner.innerHTML = `<span class="th-label">${col.label}</span>`;
+
+    // Filter wrap
+    const fw = document.createElement('div');
+    fw.className = 'col-filter-wrap';
+
+    const btn = document.createElement('button');
+    btn.className = 'col-filter-btn';
+    btn.id = 'colbtn_'+col.key;
+    btn.innerHTML = `<span>필터</span><span class="arrow">▼</span>`;
+    btn.onclick = (e) => { e.stopPropagation(); toggleDropdown(col.key); };
+
+    const dd = document.createElement('div');
+    dd.className = 'col-dropdown';
+    dd.id = 'coldrop_'+col.key;
+    dd.onclick = e => e.stopPropagation();
+    dd.innerHTML = `
+      <div class="dd-search"><input type="text" placeholder="항목 검색..." id="ddsearch_${col.key}" oninput="filterDropdownItems('${col.key}')"></div>
+      <div class="dd-actions">
+        <button class="btn-all" onclick="selectAll('${col.key}')">전체 선택</button>
+        <button class="btn-none" onclick="selectNone('${col.key}')">전체 해제</button>
+      </div>
+      <div class="dd-list" id="ddlist_${col.key}"></div>
+      <div class="dd-footer"><button class="btn-apply" onclick="applyColFilter('${col.key}')">적용</button></div>
+    `;
+
+    fw.appendChild(btn);
+    fw.appendChild(dd);
+    inner.appendChild(fw);
+    th.appendChild(inner);
+    tr.appendChild(th);
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════
+// DROPDOWN LOGIC
+// ══════════════════════════════════════════════════════════════════
+function toggleDropdown(key) {
+  // Close other
+  if (openDropdown && openDropdown !== key) {
+    document.getElementById('coldrop_'+openDropdown).classList.remove('open');
+  }
+  const dd = document.getElementById('coldrop_'+key);
+  const isOpen = dd.classList.contains('open');
+  if (!isOpen) {
+    populateDropdown(key);
+    dd.classList.add('open');
+    openDropdown = key;
+    // focus search
+    setTimeout(() => { const si = document.getElementById('ddsearch_'+key); if(si) si.focus(); }, 50);
+  } else {
+    dd.classList.remove('open');
+    openDropdown = null;
+  }
+}
+
+function populateDropdown(key) {
+  // Collect unique values from currently filtered data (except this column's filter)
+  const partial = getFilteredData({ skipCol: key });
+  const vals = new Set();
+  partial.forEach(d => { const v = cellVal(d, key); if (v !== '') vals.add(v); });
+
+  const sortedVals = [...vals].sort((a,b) => {
+    const na = parseFloat(a), nb = parseFloat(b);
+    if (!isNaN(na) && !isNaN(nb)) return na - nb;
+    return a.localeCompare(b, 'ko');
+  });
+
+  const active = colFilters[key]; // Set or null
+  const list = document.getElementById('ddlist_'+key);
+  list.innerHTML = sortedVals.map(v => {
+    const checked = active === null || active.has(v);
+    return `<div class="dd-item">
+      <input type="checkbox" id="chk_${key}_${v.replace(/[^a-zA-Z0-9가-힣]/g,'_')}" value="${v}" ${checked?'checked':''}>
+      <label for="chk_${key}_${v.replace(/[^a-zA-Z0-9가-힣]/g,'_')}">${v}</label>
+    </div>`;
+  }).join('');
+
+  // Store original for search
+  list.dataset.allHtml = list.innerHTML;
+}
+
+function filterDropdownItems(key) {
+  const q = document.getElementById('ddsearch_'+key).value.toLowerCase();
+  const list = document.getElementById('ddlist_'+key);
+  list.querySelectorAll('.dd-item').forEach(item => {
+    const lbl = item.querySelector('label').textContent.toLowerCase();
+    item.style.display = lbl.includes(q) ? '' : 'none';
+  });
+}
+
+function selectAll(key) {
+  document.getElementById('ddlist_'+key).querySelectorAll('input[type=checkbox]').forEach(cb => cb.checked = true);
+}
+function selectNone(key) {
+  document.getElementById('ddlist_'+key).querySelectorAll('input[type=checkbox]').forEach(cb => cb.checked = false);
+}
+
+function applyColFilter(key) {
+  const list = document.getElementById('ddlist_'+key);
+  const checked = [...list.querySelectorAll('input:checked')].map(cb => cb.value);
+  const all = [...list.querySelectorAll('input')].map(cb => cb.value);
+
+  if (checked.length === all.length) {
+    colFilters[key] = null; // no filter
+  } else {
+    colFilters[key] = new Set(checked);
+  }
+
+  // Update btn appearance
+  const btn = document.getElementById('colbtn_'+key);
+  btn.classList.toggle('active', colFilters[key] !== null);
+
+  document.getElementById('coldrop_'+key).classList.remove('open');
+  openDropdown = null;
+  applyFilters();
+}
+
+// ══════════════════════════════════════════════════════════════════
+// FILTERING
+// ══════════════════════════════════════════════════════════════════
+function getFilteredData({ skipCol = null } = {}) {
+  const st = searchTerm.toLowerCase();
+  return RAW.filter(d => {
+    if (currentType !== 'all' && d.type !== currentType) return false;
+    // global search
+    if (st) {
+      const hay = [d.univ,d.jeonhyeong,d.gyemol,d.suneung,d.tabgu,d.hankuksa,d.jbub].join(' ').toLowerCase();
+      if (!hay.includes(st)) return false;
+    }
+    // column filters
+    for (const col of COLS) {
+      if (col.key === skipCol) continue;
+      if (colFilters[col.key] === null) continue;
+      const v = cellVal(d, col.key);
+      if (!colFilters[col.key].has(v)) return false;
+    }
+    return true;
+  });
+}
+
+function setType(type, btn) {
+  currentType = type;
+  document.querySelectorAll('.type-tab').forEach(t => t.className='type-tab');
+  btn.classList.add('active-'+type);
+  const head = document.getElementById('tableHead');
+  head.className = type === 'all' ? 'head-mixed' : 'head-'+type;
+  applyFilters();
+}
+
+function resetAll() {
+  currentType = 'all';
+  document.getElementById('searchInput').value = '';
+  searchTerm = '';
+  COLS.forEach(c => {
+    colFilters[c.key] = null;
+    const btn = document.getElementById('colbtn_'+c.key);
+    if (btn) btn.classList.remove('active');
+  });
+  document.querySelectorAll('.type-tab').forEach(t => t.className='type-tab');
+  document.querySelector('.type-tab').classList.add('active-all');
+  document.getElementById('tableHead').className = 'head-mixed';
+  if (openDropdown) {
+    document.getElementById('coldrop_'+openDropdown)?.classList.remove('open');
+    openDropdown = null;
+  }
+  applyFilters();
+}
+
+function applyFilters() {
+  searchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
+  const data = getFilteredData();
+  renderTable(data);
+  renderChips();
+}
+
+// ══════════════════════════════════════════════════════════════════
+// CHIPS (active filters summary)
+// ══════════════════════════════════════════════════════════════════
+function renderChips() {
+  const wrap = document.getElementById('activeChips');
+  wrap.innerHTML = '';
+  COLS.forEach(col => {
+    if (!colFilters[col.key]) return;
+    const vals = [...colFilters[col.key]];
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    const label = vals.length <= 2 ? vals.join(', ') : vals.slice(0,2).join(', ')+'...';
+    chip.innerHTML = `${col.label}: ${label} <button onclick="clearColFilter('${col.key}')">✕</button>`;
+    wrap.appendChild(chip);
+  });
+}
+function clearColFilter(key) {
+  colFilters[key] = null;
+  const btn = document.getElementById('colbtn_'+key);
+  if (btn) btn.classList.remove('active');
+  applyFilters();
+}
+
+// ══════════════════════════════════════════════════════════════════
+// RENDER TABLE
+// ══════════════════════════════════════════════════════════════════
+function highlight(text, term) {
+  if (!term || !text) return text || '';
+  const esc = term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return String(text).replace(new RegExp(esc,'gi'), m => `<mark>${m}</mark>`);
+}
+
+function renderTable(data) {
+  const tbody = document.getElementById('tableBody');
+  const empty = document.getElementById('emptyState');
+  document.getElementById('resultCount').textContent = data.length.toLocaleString()+'개';
+
+  if (!data.length) { tbody.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display = 'none';
+
+  const hl = t => highlight(t, searchTerm);
+  let html = '';
+  let prevUniv = null;
+
+  data.forEach((d, idx) => {
+    const isNewUniv = d.univ && d.univ !== prevUniv;
+    const rowCls = isNewUniv ? 'univ-first' : '';
+    const rowBg  = idx % 2 === 0 ? '#fff' : '#F8FAFC';
+
+    // type pill
+    const typePill = `<span class="type-pill pill-${d.type}">${d.type==='gyogwa'?'교과':d.type==='nonsul'?'논술':'학종'}</span>`;
+
+    // inc
+    let incHtml = '';
+    if (d.m27 !== '' && d.m26 !== '') {
+      if (typeof d.m26 === 'string') {
+        incHtml = `<span style="color:var(--green);font-weight:700">신설</span>`;
+      } else {
+        const v = d.m27 - d.m26;
+        incHtml = v > 0 ? `<span class="td-inc up">▲${v}</span>` : v < 0 ? `<span class="td-inc down">▼${Math.abs(v)}</span>` : `<span class="td-inc same">0</span>`;
+      }
+    }
+
+    // hankuksa
+    const hkHtml = d.hankuksa && d.hankuksa !== '-' && d.hankuksa !== ''
+      ? `<span class="hankuksa-badge">${d.hankuksa}</span>` : `<span class="no-data">-</span>`;
+
+    html += `<tr class="${rowCls}" style="background:${isNewUniv?'':'${rowBg}'}">
+      <td class="td-type">${typePill}</td>
+      <td class="td-univ">${d.univ?hl(d.univ):''}</td>
+      <td class="td-jeonhyeong">${d.jeonhyeong?hl(d.jeonhyeong):''}</td>
+      <td class="td-num">${d.m27!==''?`<strong>${d.m27}</strong>`:''}</td>
+      <td class="td-num" style="color:#64748B">${d.m26!==''?d.m26:''}</td>
+      <td class="td-num">${incHtml}</td>
+      <td class="td-gyemol">${hl(d.gyemol)}</td>
+      <td class="td-suneung">${hl(d.suneung)}</td>
+      <td class="td-tabgu">${d.tabgu?hl(d.tabgu):'<span class="no-data">-</span>'}</td>
+      <td>${hkHtml}</td>
+      <td class="td-jeonbub">${d.jbub?hl(d.jbub):'<span class="no-data">-</span>'}</td>
+    </tr>`;
+
+    if (d.univ) prevUniv = d.univ;
+  });
+
+  tbody.innerHTML = html;
+}
+
+// ══════════════════════════════════════════════════════════════════
+// CLOSE DROPDOWN ON OUTSIDE CLICK
+// ══════════════════════════════════════════════════════════════════
+document.addEventListener('click', () => {
+  if (openDropdown) {
+    document.getElementById('coldrop_'+openDropdown)?.classList.remove('open');
+    openDropdown = null;
+  }
+});
+
+// ══════════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════════
+buildHead();
+applyFilters();
+</script>
+</body>
+</html>
